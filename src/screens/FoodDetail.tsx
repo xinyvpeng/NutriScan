@@ -11,37 +11,54 @@ import { useDispatch } from 'react-redux';
 import { addFoodRecord } from '../store/slices/foodSlice';
 import { calculateNutrition } from '../services/nutritionData';
 import { v4 as uuidv4 } from 'uuid';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
-interface FoodDetailProps {
-  route: any;
-  navigation: any;
-}
+type MealTime = 'breakfast' | 'lunch' | 'dinner' | 'snack';
 
-const FoodDetail: React.FC<FoodDetailProps> = ({ route, navigation }) => {
+
+
+type Props = NativeStackScreenProps<any, 'FoodDetail'>;
+
+const FoodDetail: React.FC<Props> = ({ route, navigation }) => {
   const { foodName, mealTime } = route.params || {};
   const dispatch = useDispatch();
 
   const [selectedFood, setSelectedFood] = useState(foodName || '');
   const [amount, setAmount] = useState('100');
   const [unit, setUnit] = useState('g');
-  const [selectedMealTime, setSelectedMealTime] = useState(mealTime || 'lunch');
+  const [selectedMealTime, setSelectedMealTime] = useState<MealTime>((mealTime as MealTime) || 'lunch');
   const [nutrition, setNutrition] = useState<any>(null);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const convertToGrams = (value: number, unitParam: string): number => {
+    if (unitParam === 'g') return value;
+    if (unitParam === 'ml') return value; // 1 ml water = 1 g
+    if (unitParam === 'piece') return value * 100; // assume 1 piece = 100g
+    return value;
+  };
 
   const fetchNutrition = useCallback(async () => {
     if (!selectedFood || !amount || isNaN(Number(amount))) return;
 
     setLoading(true);
+    setError(null);
     try {
       const amountNum = Number(amount);
-      const nutritionData = await calculateNutrition(selectedFood, amountNum);
-      setNutrition(nutritionData);
-    } catch (error) {
-      console.error('Error fetching nutrition:', error);
+      const amountGrams = convertToGrams(amountNum, unit);
+      const nutritionData = await calculateNutrition(selectedFood, amountGrams);
+      if (nutritionData) {
+        setNutrition(nutritionData);
+      } else {
+        setError('无法获取营养数据');
+      }
+    } catch (err) {
+      console.error('Error fetching nutrition:', err);
+      setError('获取营养数据时出错');
     } finally {
       setLoading(false);
     }
-  }, [selectedFood, amount]);
+  }, [selectedFood, amount, unit]);
 
   useEffect(() => {
     if (selectedFood) {
@@ -56,7 +73,7 @@ const FoodDetail: React.FC<FoodDetailProps> = ({ route, navigation }) => {
       id: uuidv4(),
       foodName: selectedFood,
       category: 'custom',
-      amount: Number(amount),
+      amount: convertToGrams(Number(amount), unit),
       calories: nutrition.calories,
       protein: nutrition.protein,
       carbs: nutrition.carbs,
@@ -121,6 +138,12 @@ const FoodDetail: React.FC<FoodDetailProps> = ({ route, navigation }) => {
               ]}
             />
           </View>
+
+          {error && (
+            <View style={styles.errorSection}>
+              <Text style={styles.errorText}>{error}</Text>
+            </View>
+          )}
 
           {nutrition && (
             <View style={styles.nutritionSection}>
@@ -236,6 +259,19 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#666',
     marginTop: 4,
+  },
+  errorSection: {
+    marginTop: 20,
+    padding: 15,
+    backgroundColor: '#ffebee',
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#f44336',
+  },
+  errorText: {
+    fontSize: 16,
+    color: '#d32f2f',
+    textAlign: 'center',
   },
   saveButton: {
     marginTop: 20,

@@ -9,10 +9,15 @@ import {
 } from 'react-native';
 import { Card, Button, IconButton } from 'react-native-paper';
 import SearchBar from '../components/SearchBar';
-import { useNavigation } from '@react-navigation/native';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
-const RecordFood = ({ route }: any) => {
-  const navigation = useNavigation() as any;
+
+
+
+type Props = NativeStackScreenProps<any, 'RecordFood'>;
+
+const RecordFood = ({ route, navigation }: Props) => {
+
   const [_searchQuery, setSearchQuery] = useState('');
   const [suggestions, setSuggestions] = useState<string[]>([
     '米饭', '鸡胸肉', '鸡蛋', '牛奶', '苹果', '香蕉', '西兰花', '面包',
@@ -34,14 +39,17 @@ const RecordFood = ({ route }: any) => {
 
   const handleSelectSuggestion = (item: string) => {
     if (item === '未找到匹配食物') return;
-    navigation.navigate('FoodDetail', { 
-      foodName: item, 
-      mealTime: mealTimeFromRoute || 'lunch' 
+    navigation.navigate({ 
+      name: 'FoodDetail', 
+      params: { 
+        foodName: item, 
+        mealTime: mealTimeFromRoute || 'lunch' 
+      } 
     });
   };
 
   const handleQuickAdd = (foodName: string, mealTime: string) => {
-    navigation.navigate('FoodDetail', { foodName, mealTime });
+    navigation.navigate({ name: 'FoodDetail', params: { foodName, mealTime } });
   };
 
   const handleTakePhoto = () => {
@@ -49,12 +57,12 @@ const RecordFood = ({ route }: any) => {
   };
 
   const quickFoods = [
-    { name: '米饭', icon: 'rice', color: '#FFB74D' },
-    { name: '鸡胸肉', icon: 'food-drumstick', color: '#F44336' },
+    { name: '米饭', icon: 'food-rice', color: '#FFB74D' },
+    { name: '鸡胸肉', icon: 'food-drumstick-outline', color: '#F44336' },
     { name: '鸡蛋', icon: 'egg', color: '#FFEB3B' },
     { name: '牛奶', icon: 'cup', color: '#2196F3' },
     { name: '苹果', icon: 'apple', color: '#4CAF50' },
-    { name: '香蕉', icon: 'fruit-banana', color: '#FFC107' },
+    { name: '香蕉', icon: 'banana', color: '#FFC107' },
   ];
 
   return (
@@ -112,7 +120,7 @@ const RecordFood = ({ route }: any) => {
             <TouchableOpacity
               key={mealTime}
               style={styles.mealTimeButton}
-              onPress={() => navigation.navigate('FoodDetail', { mealTime })}
+               onPress={() => navigation.navigate({ name: 'FoodDetail', params: { mealTime } })}
             >
               <IconButton
                 icon={icons[mealTime as keyof typeof icons] as any}
@@ -133,7 +141,7 @@ const RecordFood = ({ route }: any) => {
 
       <Button
         mode="outlined"
-        onPress={() => navigation.navigate('FoodDetail')}
+        onPress={() => navigation.navigate({ name: 'FoodDetail', params: {} })}
         style={styles.customButton}
       >
         手动输入自定义食物
