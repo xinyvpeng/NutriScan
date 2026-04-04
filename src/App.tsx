@@ -13,7 +13,7 @@ const App = () => {
     <NavigationContainer>
       <Tab.Navigator>
         <Tab.Screen name="Dashboard" component={Dashboard} />
-        <Tab.Screen name="Record" component={RecordFood} />
+        <Tab.Screen name="Record Food" component={RecordFood} />
         <Tab.Screen name="Statistics" component={Statistics} />
         <Tab.Screen name="Settings" component={Settings} />
       </Tab.Navigator>

@@ -1,26 +1,13 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import PlaceholderScreen from '../components/PlaceholderScreen';
 
 const Dashboard = () => {
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Dashboard</Text>
-      <Text>Welcome to NutriScan</Text>
-    </View>
+    <PlaceholderScreen
+      title="Dashboard"
+      subtitle="Welcome to NutriScan"
+    />
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    marginBottom: 20,
-  },
-});
 
 export default Dashboard;
