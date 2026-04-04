@@ -9,7 +9,8 @@ interface ProgressRingProps {
 }
 
 const ProgressRing: React.FC<ProgressRingProps> = ({ value, label, color }) => {
-  const normalizedValue = Math.max(0, Math.min(100, value)) / 100;
+  const clampedValue = Math.max(0, Math.min(100, value));
+  const normalizedValue = clampedValue / 100;
 
   return (
     <View style={styles.container}>
@@ -19,7 +20,7 @@ const ProgressRing: React.FC<ProgressRingProps> = ({ value, label, color }) => {
           color={color}
           style={styles.progressBar}
         />
-        <Text style={styles.percentage}>{Math.round(value)}%</Text>
+        <Text style={styles.percentage}>{Math.round(clampedValue)}%</Text>
       </View>
       <Text style={styles.label}>{label}</Text>
     </View>

@@ -73,6 +73,7 @@ export const saveFoodRecord = createAsyncThunk(
       
       await database.addFoodRecord(mapFoodRecordToDB(dbRecord));
       return record;
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     } catch (__) {
       return rejectWithValue('Failed to save food record');
     }
