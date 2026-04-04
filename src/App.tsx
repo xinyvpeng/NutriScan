@@ -6,6 +6,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import Dashboard from './screens/Dashboard';
 import RecordFood from './screens/RecordFood';
 import FoodDetail from './screens/FoodDetail';
+import FoodRecognitionResult from './screens/FoodRecognitionResult';
 import Statistics from './screens/Statistics';
 import Settings from './screens/Settings';
 import { store, AppDispatch } from './store/store';
@@ -18,6 +19,7 @@ const RecordStack = createNativeStackNavigator();
 const RecordStackScreen = () => (
   <RecordStack.Navigator>
     <RecordStack.Screen name="RecordFood" component={RecordFood} />
+    <RecordStack.Screen name="FoodRecognitionResult" component={FoodRecognitionResult} />
     <RecordStack.Screen name="FoodDetail" component={FoodDetail} />
   </RecordStack.Navigator>
 );
