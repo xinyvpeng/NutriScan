@@ -89,14 +89,14 @@ const Dashboard = ({ navigation }: any) => {
 
       <View style={styles.mealSection}>
         <Text style={styles.sectionTitle}>今日饮食</Text>
-        {['breakfast', 'lunch', 'dinner', 'snack'].map(mealTime => {
+        {(['breakfast', 'lunch', 'dinner', 'snack'] as const).map(mealTime => {
           const records = getMealTimeRecords(mealTime);
           const totalCalories = records.reduce((sum, record) => sum + record.calories, 0);
           
           return (
             <MealTimeCard
               key={mealTime}
-              mealTime={mealTime as any}
+              mealTime={mealTime}
               totalCalories={totalCalories}
               foodCount={records.length}
               onPress={() => navigation.navigate('Record', { mealTime })}

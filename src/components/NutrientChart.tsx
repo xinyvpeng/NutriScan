@@ -61,15 +61,15 @@ const NutrientChart: React.FC<NutrientChartProps> = ({ protein, carbs, fat }) =>
       />
       <View style={styles.stats}>
         <View style={styles.statItem}>
-          <View style={[styles.colorDot, { backgroundColor: '#4CAF50' }]} />
+           <View style={[styles.colorDot, styles.colorDotProtein]} />
           <Text>蛋白质: {protein}g ({Math.round(proteinPercent)}%)</Text>
         </View>
         <View style={styles.statItem}>
-          <View style={[styles.colorDot, { backgroundColor: '#2196F3' }]} />
+           <View style={[styles.colorDot, styles.colorDotCarbs]} />
           <Text>碳水: {carbs}g ({Math.round(carbsPercent)}%)</Text>
         </View>
         <View style={styles.statItem}>
-          <View style={[styles.colorDot, { backgroundColor: '#FF9800' }]} />
+           <View style={[styles.colorDot, styles.colorDotFat]} />
           <Text>脂肪: {fat}g ({Math.round(fatPercent)}%)</Text>
         </View>
       </View>
@@ -107,6 +107,15 @@ const styles = StyleSheet.create({
     height: 12,
     borderRadius: 6,
     marginRight: 8,
+  },
+  colorDotProtein: {
+    backgroundColor: '#4CAF50',
+  },
+  colorDotCarbs: {
+    backgroundColor: '#2196F3',
+  },
+  colorDotFat: {
+    backgroundColor: '#FF9800',
   },
 });
 
