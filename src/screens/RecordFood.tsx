@@ -6,10 +6,14 @@ import {
   ScrollView,
   TouchableOpacity,
   Alert,
+  ActivityIndicator,
 } from 'react-native';
 import { Card, Button, IconButton } from 'react-native-paper';
 import SearchBar from '../components/SearchBar';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { ImageLibraryOptions, ImagePickerResponse } from 'react-native-image-picker';
+import { launchImageLibrary, launchCamera } from 'react-native-image-picker';
+import { recognizeFoodFromImage } from '../services/foodRecognition';
 
 
 
@@ -22,6 +26,7 @@ const RecordFood = ({ route, navigation }: Props) => {
   const [suggestions, setSuggestions] = useState<string[]>([
     '米饭', '鸡胸肉', '鸡蛋', '牛奶', '苹果', '香蕉', '西兰花', '面包',
   ]);
+  const [isLoading, setIsLoading] = useState(false);
 
   const mealTimeFromRoute = route.params?.mealTime;
 
@@ -53,7 +58,74 @@ const RecordFood = ({ route, navigation }: Props) => {
   };
 
   const handleTakePhoto = () => {
-    Alert.alert('拍照功能', '拍照识别功能将在后续版本中实现');
+    Alert.alert(
+      '选择图片',
+      '请选择图片来源',
+      [
+        { text: '取消', style: 'cancel' },
+        { text: '拍照', onPress: () => handleImageSelection('camera') },
+        { text: '从相册选择', onPress: () => handleImageSelection('library') },
+      ]
+    );
+  };
+
+  const handleImageSelection = async (source: 'camera' | 'library') => {
+    const options: ImageLibraryOptions = {
+      mediaType: 'photo',
+      quality: 0.8,
+      maxWidth: 1024,
+      maxHeight: 1024,
+    };
+
+    try {
+      setIsLoading(true);
+      let response: ImagePickerResponse;
+
+      if (source === 'camera') {
+        response = await launchCamera(options);
+      } else {
+        response = await launchImageLibrary(options);
+      }
+
+      if (response.didCancel) {
+        return;
+      }
+
+      if (response.errorCode || response.errorMessage) {
+        Alert.alert('错误', `图片选择失败: ${response.errorMessage || response.errorCode}`);
+        return;
+      }
+
+      if (!response.assets || response.assets.length === 0) {
+        Alert.alert('错误', '未选择图片');
+        return;
+      }
+
+      const imageUri = response.assets[0].uri;
+      if (!imageUri) {
+        Alert.alert('错误', '图片URI无效');
+        return;
+      }
+
+      // 识别食物
+      const recognitionResults = await recognizeFoodFromImage(imageUri);
+
+      // 导航到识别结果页面
+      navigation.navigate({
+        name: 'FoodRecognitionResult',
+        params: {
+          imageUri,
+          results: recognitionResults,
+          mealTime: mealTimeFromRoute || 'lunch',
+        },
+      });
+
+    } catch (error) {
+      console.error('图片选择或识别错误:', error);
+      Alert.alert('错误', '处理图片时发生错误');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const quickFoods = [
@@ -69,12 +141,17 @@ const RecordFood = ({ route, navigation }: Props) => {
     <ScrollView style={styles.container}>
       <Card style={styles.photoCard}>
         <Card.Content style={styles.photoContent}>
-          <IconButton
-            icon="camera"
-            size={40}
-            onPress={handleTakePhoto}
-            style={styles.cameraButton}
-          />
+          {isLoading ? (
+            <ActivityIndicator size="large" color="#fff" style={styles.cameraButton} />
+          ) : (
+            <IconButton
+              icon="camera"
+              size={40}
+              onPress={handleTakePhoto}
+              style={styles.cameraButton}
+              disabled={isLoading}
+            />
+          )}
           <Text style={styles.photoText}>拍照识别食物</Text>
           <Text style={styles.photoSubtext}>自动分析营养成分</Text>
         </Card.Content>
