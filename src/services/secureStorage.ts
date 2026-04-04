@@ -42,4 +42,30 @@ export async function clear(): Promise<void> {
   }
 }
 
+const API_KEY_PREFIX = 'nutriscan_apikey_';
+
+export async function setSecureApiKey(providerId: string, apiKey: string): Promise<boolean> {
+  try {
+    await set(`${API_KEY_PREFIX}${providerId}`, apiKey);
+    return true;
+  } catch (error) {
+    console.error('Failed to set API key:', error);
+    return false;
+  }
+}
+
+export async function getSecureApiKey(providerId: string): Promise<string | null> {
+  return get(`${API_KEY_PREFIX}${providerId}`);
+}
+
+export async function deleteSecureApiKey(providerId: string): Promise<boolean> {
+  try {
+    await remove(`${API_KEY_PREFIX}${providerId}`);
+    return true;
+  } catch (error) {
+    console.error('Failed to delete API key:', error);
+    return false;
+  }
+}
+
 export { remove as delete };
