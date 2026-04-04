@@ -1,4 +1,4 @@
-import SQLite from 'react-native-sqlite-storage';
+import * as SQLite from 'react-native-sqlite-storage';
 import type { SQLiteDatabase } from 'react-native-sqlite-storage';
 
 SQLite.enablePromise(true);
@@ -98,6 +98,7 @@ class DatabaseService {
       await db.executeSql('PRAGMA foreign_keys = ON;');
 
       await this.createTables();
+      await this.ensureDefaultUser();
       await this.seedNutritionData();
     } catch (error) {
       throw new DatabaseError(`Failed to initialize database: ${error instanceof Error ? error.message : String(error)}`);
@@ -239,6 +240,19 @@ class DatabaseService {
       }
     } catch (error) {
       throw new DatabaseError(`Failed to seed nutrition data: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
+
+  private async ensureDefaultUser(): Promise<void> {
+    if (!this.db) throw new DatabaseError('Database not initialized');
+    const db = this.db;
+    try {
+      await db.executeSql(
+        'INSERT OR IGNORE INTO users (id, name) VALUES (?, ?)',
+        [1, 'Default User']
+      );
+    } catch (error) {
+      throw new DatabaseError(`Failed to ensure default user: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
 

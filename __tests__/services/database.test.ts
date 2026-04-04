@@ -39,6 +39,18 @@ describe('DatabaseService', () => {
     expect(mockExecuteSql).toHaveBeenCalled();
   });
 
+  it('should enable foreign key constraints', async () => {
+    mockExecuteSql.mockImplementation((query: string) => {
+      if (query.includes('SELECT COUNT(*)')) {
+        return Promise.resolve([{ rows: { raw: () => [{ count: 1 }] } }]);
+      }
+      return Promise.resolve([{ rows: { raw: () => [] } }]);
+    });
+
+    await DatabaseService.initialize();
+    expect(mockExecuteSql).toHaveBeenCalledWith('PRAGMA foreign_keys = ON;');
+  });
+
   it('should add food record', async () => {
     mockExecuteSql.mockImplementation((query: string) => {
       if (query.includes('SELECT COUNT(*)')) {
@@ -205,7 +217,7 @@ describe('DatabaseService', () => {
 
     await DatabaseService.initialize();
     const insertCalls = mockExecuteSql.mock.calls.filter((call: any[]) =>
-      call[0].includes('INSERT OR IGNORE')
+      call[0].includes('INSERT OR IGNORE') && !call[0].includes('users')
     );
     expect(insertCalls.length).toBe(0);
   });
@@ -240,6 +252,50 @@ describe('DatabaseService', () => {
       record_date: '2023-10-05',
     };
     await expect(DatabaseService.addFoodRecord(record)).rejects.toThrow('Failed to add food record');
+  });
+
+  it('should reject food record with non-existent user due to foreign key constraint', async () => {
+    mockExecuteSql.mockImplementation((query: string) => {
+      if (query.includes('SELECT COUNT(*)')) {
+        return Promise.resolve([{ rows: { raw: () => [{ count: 1 }] } }]);
+      }
+      if (query.includes('INSERT INTO food_records')) {
+        // Simulate foreign key constraint violation
+        return Promise.reject(new Error('FOREIGN KEY constraint failed'));
+      }
+      // Default success response for other queries
+      return Promise.resolve([{ rows: { raw: () => [] } }]);
+    });
+    await DatabaseService.initialize();
+    const record = {
+      user_id: 999, // non-existent user
+      food_name: 'Apple',
+      category: 'fruit',
+      amount: 150,
+      calories: 78,
+      protein: 0.5,
+      carbs: 20,
+      fat: 0.3,
+      meal_time: 'breakfast',
+      record_date: '2023-10-05',
+    };
+    await expect(DatabaseService.addFoodRecord(record)).rejects.toThrow('Failed to add food record');
+  });
+
+  it('should create default user on initialization', async () => {
+    mockExecuteSql.mockImplementation((query: string) => {
+      if (query.includes('SELECT COUNT(*)')) {
+        return Promise.resolve([{ rows: { raw: () => [{ count: 1 }] } }]);
+      }
+      // Default success response for other queries
+      return Promise.resolve([{ rows: { raw: () => [] } }]);
+    });
+
+    await DatabaseService.initialize();
+    const userInsertCalls = mockExecuteSql.mock.calls.filter((call: any[]) =>
+      call[0].includes('INSERT OR IGNORE') && call[0].includes('users')
+    );
+    expect(userInsertCalls.length).toBe(1);
   });
 });
 
