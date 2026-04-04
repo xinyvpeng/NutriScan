@@ -1,45 +1,24 @@
-/**
- * NutriScan - Intelligent Diet Tracking App
- * Main App Component
- */
+import React from 'react';
+import { NavigationContainer } from '@react-navigation/native';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import Dashboard from './screens/Dashboard';
+import RecordFood from './screens/RecordFood';
+import Statistics from './screens/Statistics';
+import Settings from './screens/Settings';
 
-import { StatusBar, StyleSheet, Text, View } from 'react-native';
+const Tab = createBottomTabNavigator();
 
-function App() {
+const App = () => {
   return (
-    <View style={styles.container}>
-      <StatusBar barStyle="dark-content" />
-      <Text style={styles.title}>NutriScan</Text>
-      <Text style={styles.subtitle}>Intelligent Diet Tracking</Text>
-      <Text style={styles.message}>Project initialized successfully</Text>
-    </View>
+    <NavigationContainer>
+      <Tab.Navigator>
+        <Tab.Screen name="Dashboard" component={Dashboard} />
+        <Tab.Screen name="Record" component={RecordFood} />
+        <Tab.Screen name="Statistics" component={Statistics} />
+        <Tab.Screen name="Settings" component={Settings} />
+      </Tab.Navigator>
+    </NavigationContainer>
   );
-}
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#F5FCFF',
-  },
-  title: {
-    fontSize: 32,
-    fontWeight: 'bold',
-    color: '#4CAF50',
-    marginBottom: 8,
-  },
-  subtitle: {
-    fontSize: 18,
-    color: '#666',
-    marginBottom: 24,
-  },
-  message: {
-    fontSize: 16,
-    color: '#333',
-    textAlign: 'center',
-    paddingHorizontal: 20,
-  },
-});
+};
 
 export default App;
