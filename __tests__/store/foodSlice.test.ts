@@ -165,6 +165,8 @@ describe('foodSlice', () => {
         notifications: true,
         reminderTime: '19:00',
         unitSystem: 'metric',
+        recognitionProvider: 'mock',
+        apiKeys: {},
       },
     };
 

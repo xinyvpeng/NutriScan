@@ -46,6 +46,8 @@ describe('userSlice', () => {
         notifications: false,
         reminderTime: '20:00',
         unitSystem: 'imperial' as const,
+        recognitionProvider: 'mock' as const,
+        apiKeys: {},
       },
     };
 
