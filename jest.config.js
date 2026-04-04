@@ -1,6 +1,6 @@
 module.exports = {
   preset: 'react-native',
   transformIgnorePatterns: [
-    'node_modules/(?!((jest-)?react-native|@react-native|@react-navigation|@react-native-community|@reduxjs/toolkit|immer)/)',
+    'node_modules/(?!((jest-)?react-native|@react-native|@react-navigation|@react-native-community|@reduxjs/toolkit|immer|react-redux)/)',
   ],
 };
