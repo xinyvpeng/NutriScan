@@ -1,4 +1,4 @@
-import { ProviderType, RecognitionResult } from '../../../src/services/foodRecognition/types';
+import { ProviderType, RecognitionResult, FoodRecognitionProvider } from '../../../src/services/foodRecognition/types';
 import { RecognitionError } from '../../../src/utils/errors';
 
 describe('Provider types', () => {
@@ -23,6 +23,23 @@ describe('Provider types', () => {
     expect(result.confidence).toBe(0.95);
     expect(result.category).toBe('fruits');
   });
+
+  it('should allow ProviderType values as provider id', () => {
+    const providerTypes: ProviderType[] = ['mock', 'google-vision', 'clarifai', 'offline-ml'];
+    
+    providerTypes.forEach(id => {
+      const provider: FoodRecognitionProvider = {
+        name: `Provider ${id}`,
+        id,
+        requiresApiKey: false,
+        supportedPlatforms: ['ios', 'android'],
+        recognize: async (_imageUri: string) => [],
+        getSuggestions: async (_query: string) => [],
+      };
+      
+      expect(provider.id).toBe(id);
+    });
+  });
 });
 
 describe('RecognitionError', () => {
@@ -32,5 +49,38 @@ describe('RecognitionError', () => {
     expect(error.message).toBe('Network error');
     expect(error.code).toBe('network');
     expect(error).toBeInstanceOf(Error);
+  });
+
+  it('should support all error codes', () => {
+    const codes = [
+      'network', 'auth', 'api', 'validation',
+      'timeout', 'quota_exceeded', 'invalid_input', 'unknown',
+      'rate_limit', 'service_unavailable', 'unsupported_image', 'model_error'
+    ] as const;
+    
+    codes.forEach(code => {
+      const error = new RecognitionError(`Test ${code}`, code);
+      expect(error.code).toBe(code);
+    });
+  });
+});
+
+describe('FoodRecognitionProvider interface', () => {
+  it('should be implementable with required properties', () => {
+    const mockProvider: FoodRecognitionProvider = {
+      name: 'Test Provider',
+      id: 'test',
+      requiresApiKey: false,
+      supportedPlatforms: ['ios', 'android'],
+      recognize: async (_imageUri: string) => [],
+      getSuggestions: async (_query: string) => [],
+    };
+    
+    expect(mockProvider.name).toBe('Test Provider');
+    expect(mockProvider.id).toBe('test');
+    expect(mockProvider.requiresApiKey).toBe(false);
+    expect(mockProvider.supportedPlatforms).toEqual(['ios', 'android']);
+    expect(mockProvider.recognize).toBeDefined();
+    expect(mockProvider.getSuggestions).toBeDefined();
   });
 });
