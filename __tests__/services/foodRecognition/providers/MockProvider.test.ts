@@ -1,4 +1,5 @@
 import MockProvider from '../../../../src/services/foodRecognition/providers/MockProvider';
+import { RecognitionError } from '../../../../src/utils/errors';
 
 describe('MockProvider', () => {
   let provider: MockProvider;
@@ -36,5 +37,33 @@ describe('MockProvider', () => {
     suggestions.forEach(suggestion => {
       expect(typeof suggestion).toBe('string');
     });
+  });
+
+  it('should return empty array for empty query', async () => {
+    const suggestions = await provider.getSuggestions('');
+    expect(suggestions).toEqual([]);
+  });
+
+  it('should return empty array for query with no matches', async () => {
+    const suggestions = await provider.getSuggestions('xyz');
+    expect(suggestions).toEqual([]);
+  });
+
+  it('should limit suggestions to MAX_SUGGESTIONS', async () => {
+    const sliceSpy = jest.spyOn(Array.prototype, 'slice');
+    await provider.getSuggestions('果');
+    expect(sliceSpy).toHaveBeenCalledWith(0, 5);
+    sliceSpy.mockRestore();
+  });
+
+  it('should sort recognition results by confidence descending', async () => {
+    const results = await provider.recognize('file://test.jpg');
+    for (let i = 1; i < results.length; i++) {
+      expect(results[i].confidence).toBeLessThanOrEqual(results[i - 1].confidence);
+    }
+  });
+
+  it('should throw RecognitionError when image URI contains error', async () => {
+    await expect(provider.recognize('file://error.jpg')).rejects.toThrow(RecognitionError);
   });
 });
