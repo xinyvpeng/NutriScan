@@ -37,6 +37,19 @@ export interface FoodNutritionDB {
   fat_per_100g: number;
 }
 
+export interface UserDB {
+  id?: number;
+  name: string | null;
+  age: number | null;
+  gender: string | null;
+  height: number | null;
+  weight: number | null;
+  activity_level: string | null;
+  goal: string | null;
+  target_calories: number | null;
+  created_at: string;
+}
+
 export interface FoodRecordCamel {
   id?: string;
   userId?: number;
@@ -253,6 +266,122 @@ class DatabaseService {
       );
     } catch (error) {
       throw new DatabaseError(`Failed to ensure default user: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
+
+  async saveUserProfile(userData: any): Promise<number> {
+    if (!this.db) throw new DatabaseError('Database not initialized');
+    const db = this.db;
+    try {
+      const checkResult = await db.executeSql('SELECT id FROM users LIMIT 1');
+      
+      if (checkResult[0].rows.length > 0) {
+        const userId = checkResult[0].rows.item(0).id;
+        await db.executeSql(
+          `UPDATE users SET 
+            name = ?, age = ?, gender = ?, height = ?, weight = ?, 
+            activity_level = ?, goal = ?, target_calories = ?
+           WHERE id = ?`,
+          [
+            userData.name,
+            userData.age,
+            userData.gender,
+            userData.height,
+            userData.weight,
+            userData.activityLevel,
+            userData.goal,
+            userData.targetCalories,
+            userId,
+          ]
+        );
+        return userId;
+      } else {
+        const result = await db.executeSql(
+          `INSERT INTO users 
+           (name, age, gender, height, weight, activity_level, goal, target_calories)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+          [
+            userData.name,
+            userData.age,
+            userData.gender,
+            userData.height,
+            userData.weight,
+            userData.activityLevel,
+            userData.goal,
+            userData.targetCalories,
+          ]
+        );
+        return result[0].insertId;
+      }
+    } catch (error) {
+      throw new DatabaseError(`Failed to save user profile: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
+
+  async getUserProfile(): Promise<UserDB | null> {
+    if (!this.db) throw new DatabaseError('Database not initialized');
+    const db = this.db;
+    try {
+      const result = await db.executeSql('SELECT * FROM users LIMIT 1');
+      if (result[0].rows.length > 0) {
+        return result[0].rows.item(0);
+      }
+      return null;
+    } catch (error) {
+      throw new DatabaseError(`Failed to get user profile: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
+
+  async getAllFoodRecords(): Promise<FoodRecordDB[]> {
+    if (!this.db) throw new DatabaseError('Database not initialized');
+    const db = this.db;
+    try {
+      const result = await db.executeSql(
+        'SELECT * FROM food_records ORDER BY record_date DESC, meal_time, created_at'
+      );
+      return result[0].rows.raw();
+    } catch (error) {
+      throw new DatabaseError(`Failed to get all food records: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
+
+  async deleteAllData(): Promise<void> {
+    if (!this.db) throw new DatabaseError('Database not initialized');
+    const db = this.db;
+    try {
+      await db.executeSql('DELETE FROM food_records');
+      await db.executeSql('DELETE FROM users');
+    } catch (error) {
+      throw new DatabaseError(`Failed to delete all data: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
+
+  async exportData(): Promise<any> {
+    if (!this.db) throw new DatabaseError('Database not initialized');
+    try {
+      const user = await this.getUserProfile();
+      const records = await this.getAllFoodRecords();
+      const nutritionDatabase = await this.getNutritionDatabase();
+      
+      return {
+        exportDate: new Date().toISOString(),
+        user,
+        foodRecords: records,
+        nutritionDatabase,
+      };
+    } catch (error) {
+      throw new DatabaseError(`Failed to export data: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
+
+  async getNutritionDatabase(): Promise<FoodNutritionDB[]> {
+    if (!this.db) throw new DatabaseError('Database not initialized');
+    const db = this.db;
+    try {
+      const result = await db.executeSql('SELECT * FROM food_nutrition');
+      return result[0].rows.raw();
+    } catch (error) {
+      throw new DatabaseError(`Failed to get nutrition database: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
 

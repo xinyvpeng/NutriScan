@@ -1,5 +1,6 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import type { RootState } from '../store';
+import database, { mapFoodRecordFromDB, mapFoodRecordToDB, FoodRecordCamel } from '../../services/database';
 
 interface FoodRecord {
   id: string;
@@ -26,6 +27,58 @@ const initialState: FoodState = {
   error: null,
 };
 
+export const loadFoodRecords = createAsyncThunk(
+  'food/loadFoodRecords',
+  async () => {
+    await database.initialize();
+    const records = await database.getAllFoodRecords();
+    return records.map(record => {
+      const mapped = mapFoodRecordFromDB(record);
+      return {
+        id: mapped.id!,
+        foodName: mapped.foodName,
+        category: mapped.category,
+        amount: mapped.amount,
+        calories: mapped.calories,
+        protein: mapped.protein,
+        carbs: mapped.carbs,
+        fat: mapped.fat,
+        mealTime: mapped.mealTime as 'breakfast' | 'lunch' | 'dinner' | 'snack',
+        recordDate: mapped.recordDate,
+      };
+    });
+  }
+);
+
+export const saveFoodRecord = createAsyncThunk(
+  'food/saveFoodRecord',
+  async (record: FoodRecord, { rejectWithValue }) => {
+    try {
+      await database.initialize();
+      const user = await database.getUserProfile();
+      const userId = user?.id || 1;
+      
+      const dbRecord: Omit<FoodRecordCamel, 'id'> = {
+        userId,
+        foodName: record.foodName,
+        category: record.category,
+        amount: record.amount,
+        calories: record.calories,
+        protein: record.protein,
+        carbs: record.carbs,
+        fat: record.fat,
+        mealTime: record.mealTime,
+        recordDate: record.recordDate,
+      };
+      
+      await database.addFoodRecord(mapFoodRecordToDB(dbRecord));
+      return record;
+    } catch (__) {
+      return rejectWithValue('Failed to save food record');
+    }
+  }
+);
+
 const foodSlice = createSlice({
   name: 'food',
   initialState,
@@ -47,6 +100,24 @@ const foodSlice = createSlice({
     setError: (state, action: PayloadAction<string | null>) => {
       state.error = action.payload;
     },
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(loadFoodRecords.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(loadFoodRecords.fulfilled, (state, action) => {
+        state.records = action.payload;
+        state.loading = false;
+      })
+      .addCase(loadFoodRecords.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.error.message || 'Failed to load records';
+      })
+      .addCase(saveFoodRecord.fulfilled, (state, action) => {
+        state.records.push(action.payload);
+      });
   },
 });
 
