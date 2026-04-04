@@ -1,4 +1,5 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import type { RootState } from '../store';
 
 interface FoodRecord {
   id: string;
@@ -30,7 +31,12 @@ const foodSlice = createSlice({
   initialState,
   reducers: {
     addFoodRecord: (state, action: PayloadAction<FoodRecord>) => {
-      state.records.push(action.payload);
+      const index = state.records.findIndex(record => record.id === action.payload.id);
+      if (index >= 0) {
+        state.records[index] = action.payload;
+      } else {
+        state.records.push(action.payload);
+      }
     },
     removeFoodRecord: (state, action: PayloadAction<string>) => {
       state.records = state.records.filter(record => record.id !== action.payload);
@@ -45,4 +51,10 @@ const foodSlice = createSlice({
 });
 
 export const { addFoodRecord, removeFoodRecord, setLoading, setError } = foodSlice.actions;
+
+export const selectFood = (state: RootState) => state.food;
+export const selectFoodRecords = (state: RootState) => state.food.records;
+export const selectFoodLoading = (state: RootState) => state.food.loading;
+export const selectFoodError = (state: RootState) => state.food.error;
+
 export default foodSlice.reducer;
