@@ -56,5 +56,14 @@ export const configureFonts = () => ({});
 export const useTheme = () => ({});
 export const Avatar = ({ children }) => children;
 export const TextInput = ({ children }) => children;
-export const List = ({ children }) => children;
+const ListComponent = ({ children }) => children;
+ListComponent.Icon = ({ icon, ...props }) => <Text>{icon}</Text>;
+ListComponent.Item = ({ title, description, left, onPress, style }) => (
+  <TouchableOpacity onPress={onPress} style={style}>
+    <Text>{title}</Text>
+    <Text>{description}</Text>
+    {left && left({})}
+  </TouchableOpacity>
+);
+export const List = ListComponent;
 export const Switch = ({ children }) => children;

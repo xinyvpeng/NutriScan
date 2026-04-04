@@ -10,7 +10,7 @@ import {
 import { Card, TextInput, Button, SegmentedButtons, List } from 'react-native-paper';
 import { useDispatch, useSelector } from 'react-redux';
 import { setUserProfile } from '../store/slices/userSlice';
-import { setTheme, toggleNotifications, setReminderTime, setUnitSystem } from '../store/slices/settingsSlice';
+import { setTheme, toggleNotifications, setReminderTime, setUnitSystem, setRecognitionProvider, setApiKey } from '../store/slices/settingsSlice';
 import { RootState } from '../store/store';
 import { validateAge, validateWeight, validateHeight } from '../utils/validation';
 
@@ -305,6 +305,72 @@ const Settings = () => {
         </Card.Content>
       </Card>
 
+      <Card style={styles.card}>
+        <Card.Content>
+          <Text style={styles.sectionTitle}>食物识别设置</Text>
+          
+          <View style={styles.settingItem}>
+            <Text style={styles.settingLabel}>识别服务提供商</Text>
+            <SegmentedButtons
+              value={settings.recognitionProvider}
+              onValueChange={(value) => dispatch(setRecognitionProvider(value as any))}
+              buttons={[
+                { value: 'mock', label: 'Mock (测试)' },
+                { value: 'google-vision', label: 'Google Vision' },
+                { value: 'clarifai', label: 'Clarifai' },
+              ]}
+              style={styles.settingControl}
+            />
+          </View>
+          
+          {settings.recognitionProvider === 'google-vision' && (
+            <View style={styles.settingItem}>
+              <View>
+                <Text style={styles.settingLabel}>Google Vision API Key</Text>
+                <Text style={styles.settingDescription}>
+                  在Google Cloud Console创建凭据
+                </Text>
+              </View>
+              <TextInput
+                value={settings.apiKeys.googleVision || ''}
+                onChangeText={(text) => dispatch(setApiKey({ provider: 'google-vision', key: text }))}
+                style={[styles.input, styles.apiKeyInput]}
+                mode="outlined"
+                secureTextEntry
+                placeholder="输入API密钥"
+              />
+            </View>
+          )}
+          
+          {settings.recognitionProvider === 'clarifai' && (
+            <View style={styles.settingItem}>
+              <View>
+                <Text style={styles.settingLabel}>Clarifai API Key</Text>
+                <Text style={styles.settingDescription}>
+                  在Clarifai控制台获取API密钥
+                </Text>
+              </View>
+              <TextInput
+                value={settings.apiKeys.clarifai || ''}
+                onChangeText={(text) => dispatch(setApiKey({ provider: 'clarifai', key: text }))}
+                style={[styles.input, styles.apiKeyInput]}
+                mode="outlined"
+                secureTextEntry
+                placeholder="输入API密钥"
+              />
+            </View>
+          )}
+          
+          <View style={styles.privacyNotice}>
+            <Text style={styles.privacyText}>
+              {settings.recognitionProvider === 'mock' 
+                ? '使用Mock服务：图片不上传，完全本地测试'
+                : '使用在线识别服务：图片将上传到提供商服务器进行识别'}
+            </Text>
+          </View>
+        </Card.Content>
+      </Card>
+
       <View style={styles.versionContainer}>
         <Text style={styles.versionText}>NutriScan v1.0.0</Text>
       </View>
@@ -404,6 +470,20 @@ const styles = StyleSheet.create({
   versionText: {
     fontSize: 14,
     color: '#999',
+  },
+  apiKeyInput: {
+    width: 200,
+  },
+  privacyNotice: {
+    backgroundColor: '#f8f9fa',
+    padding: 12,
+    borderRadius: 8,
+    marginTop: 10,
+  },
+  privacyText: {
+    fontSize: 12,
+    color: '#666',
+    fontStyle: 'italic',
   },
 });
 
