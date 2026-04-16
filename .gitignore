@@ -76,3 +76,80 @@ yarn-error.log
 
 # Worktrees
 .worktrees/
+
+# ============================================
+# NutriScan 项目特定忽略规则
+# ============================================
+
+# AI辅助工具目录（本地开发辅助，不应共享）
+.claude/
+.agents/
+.opencode/
+
+# 编辑器配置（个人偏好）
+.vscode/
+
+# 日志文件
+*.log
+lint_output.txt
+npm-install.log
+
+# 备份文件
+*.backup
+*.bak
+
+# 临时构建脚本（非核心）
+clean_gradle*
+repair_gradle*
+gradle_cache_cleanup.bat
+docker-build.sh
+build-apk-windows.ps1
+install-deps.sh
+install_deps.sh
+clean_project.sh
+setup_env.sh
+
+# Docker相关文件（非核心）
+Dockerfile
+Dockerfile.android
+docker-build.sh
+
+# 本地配置文件
+.npmrc
+local.properties
+android/local.properties
+android/config.properties
+android/settings_minimal.gradle
+
+# 生成的资源文件（可重新生成）
+android/app/src/main/assets/
+android/app/src/debug/
+ios/NutriScan/Images.xcassets/AppIcon.appiconset/AppIcon-*.png
+
+# 测试和诊断脚本（非核心）
+test.js
+test_food_search.js
+test_local_database.js
+diagnose_food_api.js
+test-food-search.js
+
+# 文档文件（除了README.md）
+*.md
+!README.md
+!LICENSE
+!package.json
+!package-lock.json
+
+# 图片资源（可能包含大文件）
+nutriscan.png
+
+# OpenCode 配置文件
+opencode.json
+skills-lock.json
+.gitignore.enhanced
+
+# Gradle 配置（非标准）
+gradle/
+
+# 注意：src/目录下的所有代码和资源都应该保留
+# assets/目录应该保留（包含应用图标和图片）

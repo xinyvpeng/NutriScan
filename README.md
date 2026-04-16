@@ -1,170 +1,149 @@
-# NutriScan - 智能饮食记录与营养分析应用
+# NutriScan - 智能食物识别与营养记录应用
 
-NutriScan 是一款基于 React Native 开发的移动端智能饮食记录与营养分析应用。用户可通过拍照或手动输入记录饮食，应用自动分析营养摄入并提供个性化建议。
+## 项目简介
 
-## 功能特性
+NutriScan 是一款基于 React Native 开发的跨平台移动应用，通过 AI 技术帮助用户快速识别食物、自动计算营养成分，并提供个性化的饮食建议。应用支持 Android 和 iOS 平台。
 
-### 核心功能
-- 📸 **拍照识别食物**：拍摄食物照片自动识别（模拟数据）
-- 📝 **手动记录**：搜索或分类选择常见食物
-- 📊 **营养分析**：实时计算卡路里、蛋白质、碳水化合物、脂肪
-- 📈 **数据统计**：日报、周报、趋势图表可视化
-- ⚙️ **个性化设置**：用户档案、目标设定、饮食偏好
+## 主要功能
 
-### 技术特性
-- ⚛️ **React Native**：跨平台 iOS/Android 支持
-- 🏗️ **TypeScript**：类型安全开发
-- 🗃️ **Redux Toolkit**：状态管理
-- 💾 **SQLite**：本地数据持久化
-- 📊 **React Native Chart Kit**：数据可视化
-- 🎨 **React Native Paper**：Material Design 组件
+- **AI 食物识别**：支持多种 AI 模型（OpenAI、DeepSeek、Google Vision、Clarifai、Anthropic、阿里通义千问、智谱清言、小米 MiMo 等）进行食物识别
+- **营养数据记录**：自动计算食物营养成分，支持热量、蛋白质、脂肪、碳水化合物等关键指标
+- **个性化配置**：根据用户年龄、性别、体重、活动水平计算每日热量需求
+- **数据可视化**：图表展示营养摄入趋势和分布
+- **本地数据存储**：使用 SQLite 确保数据安全，支持离线使用
+- **智能提醒**：每日饮食记录提醒功能
+- **多语言支持**：完整的中文界面和提示
 
 ## 快速开始
 
 ### 环境要求
+
 - Node.js 18+
 - npm 或 yarn
-- Android Studio / Xcode (用于模拟器)
-- React Native 开发环境
+- Android Studio (Android 开发)
+- Xcode (iOS 开发，仅 macOS)
 
 ### 安装步骤
 
-1. **克隆项目**
-```bash
-git clone <repository-url>
-cd NutriScan
-```
+1. **克隆仓库**
+
+   ```bash
+   git clone https://github.com/xinyvpeng/NutriScan.git
+   cd NutriScan
+   ```
 
 2. **安装依赖**
-```bash
-npm install
-# 或
-yarn install
-```
 
-3. **启动开发服务器**
-```bash
-npm start
-# 或
-yarn start
-```
+   ```bash
+   npm install
+   ```
+
+3. **启动 Metro 打包器**
+
+   ```bash
+   npm start
+   ```
 
 4. **运行应用**
-```bash
-# Android
-npm run android
+   - Android:
+     ```bash
+     npm run android
+     ```
+   - iOS (需要 macOS):
+     ```bash
+     npm run ios
+     ```
 
-# iOS
-npm run ios
-```
+### 配置 API 密钥
 
-### 开发脚本
-```bash
-# 运行测试
-npm test
+应用支持多种 AI 识别模型，如需使用真实识别功能，需配置相应 API 密钥：
 
-# 类型检查
-npm run typecheck
+1. 打开应用，进入「设置」页面
+2. 选择「AI 模型设置」
+3. 选择需要的模型并输入 API 密钥
+4. 点击「测试连接」验证配置
 
-# 代码检查
-npm run lint
+各模型 API 密钥获取方式：
 
-# 构建发布版本
-npm run build:android
-npm run build:ios
-```
+- **Google Vision**: [Google Cloud Console](https://console.cloud.google.com/)
+- **Clarifai**: [Clarifai 官网](https://clarifai.com/)
+- **OpenAI**: [OpenAI Platform](https://platform.openai.com/)
+- **DeepSeek**: [DeepSeek 开放平台](https://platform.deepseek.com/)
+- 其他模型请参考各官方文档
 
 ## 项目结构
 
 ```
 NutriScan/
-├── src/
-│   ├── components/     # 可复用UI组件
-│   ├── screens/       # 页面组件
-│   ├── services/      # 业务逻辑服务
-│   ├── store/         # Redux状态管理
-│   ├── utils/         # 工具函数
-│   └── assets/        # 静态资源
-├── __tests__/         # 测试文件
-└── docs/              # 文档
+├── android/          # Android 原生代码
+├── ios/              # iOS 原生代码
+├── src/              # 应用源代码
+│   ├── components/   # 可复用组件
+│   ├── screens/      # 页面组件
+│   ├── services/     # 业务逻辑服务
+│   ├── store/        # 状态管理 (Redux)
+│   ├── theme/        # 主题和样式
+│   ├── utils/        # 工具函数
+│   └── assets/       # 静态资源
+├── __tests__/        # 测试文件
+├── __mocks__/        # 模拟文件
+└── 配置文件          # 各种配置文件
 ```
 
-## 核心组件
-
-### 1. ProgressRing
-环形进度条组件，用于显示目标完成度。
-
-### 2. NutrientChart
-营养分布饼图组件，显示三大营养素比例。
-
-### 3. FoodCard
-食物记录卡片组件，显示食物信息和热量。
-
-### 4. MealTimeCard
-用餐时间卡片组件，显示各餐总热量。
-
-## 数据模型
-
-### 用户表 (users)
-存储用户个人资料和目标信息。
-
-### 饮食记录表 (food_records)
-存储用户饮食记录，包含营养信息。
-
-### 营养数据库表 (food_nutrition)
-存储常见食物营养信息，用于计算。
-
-## 开发计划
-
-### 已完成
-- [x] 项目初始化与配置
-- [x] 导航结构搭建
-- [x] Redux状态管理
-- [x] 数据库服务层
-- [x] Dashboard界面
-- [x] 记录食物功能
-- [x] 统计分析界面
-- [x] 设置页面
-- [x] 数据持久化集成
-
-### 待实现
-- [ ] 拍照识别真实API集成
-- [ ] 云端数据同步
-- [ ] 社交分享功能
-- [ ] 更多食物数据库
-- [ ] 饮食建议算法
-
-## 测试
+## 开发命令
 
 ```bash
-# 运行所有测试
-npm test
+# 开发
+npm start                 # 启动 Metro 打包器
+npm run android           # 运行 Android 应用
+npm run ios               # 运行 iOS 应用
 
-# 运行特定测试文件
-npm test -- Dashboard.test.tsx
+# 测试与验证
+npm run lint             # ESLint 代码检查
+npm run typecheck        # TypeScript 类型检查
+npm test                 # 运行测试
+npm run test:watch       # 测试监听模式
+npm run test:coverage    # 生成测试覆盖率报告
 
-# 测试覆盖率报告
-npm run test:coverage
+# 构建
+npm run build:android    # 构建 Android 发布包
 ```
 
-## 贡献指南
+## 技术栈
 
-1. Fork 项目
-2. 创建功能分支 (`git checkout -b feature/AmazingFeature`)
-3. 提交更改 (`git commit -m 'Add some AmazingFeature'`)
-4. 推送到分支 (`git push origin feature/AmazingFeature`)
-5. 开启 Pull Request
+- **前端框架**: React Native 0.74.7, TypeScript 5.4.5
+- **状态管理**: Redux Toolkit 2.11.2
+- **导航**: React Navigation (Bottom Tabs + Native Stack)
+- **UI 组件**: React Native Paper, React Native Vector Icons
+- **数据存储**: SQLite (react-native-sqlite-storage), React Native Keychain
+- **图表**: React Native Chart Kit
+- **图片处理**: React Native Image Picker
+- **通知**: React Native Push Notification
+
+## 数据库设计
+
+应用使用 SQLite 本地数据库，主要包含以下表：
+
+- `users`: 用户信息
+- `food_records`: 饮食记录
+- `food_nutrition`: 营养数据库
+
+## 注意事项
+
+1. **API 密钥安全**: 所有 API 密钥均通过 React Native Keychain 安全存储，不会硬编码在代码中
+2. **离线支持**: 应用在无网络环境下仍可使用本地数据库和基础功能
+3. **隐私保护**: 所有用户数据存储在设备本地，不会上传到远程服务器
+4. **兼容性**: 支持 Android 10+ 和 iOS 13+ 系统
 
 ## 许可证
 
-本项目采用 MIT 许可证 - 查看 [LICENSE](LICENSE) 文件了解详情。
+MIT License - 详见 [LICENSE](LICENSE) 文件
 
 ## 联系方式
 
-如有问题或建议，请通过以下方式联系：
-- 项目 Issues: [GitHub Issues](<repository-url>/issues)
-- 电子邮件: your-email@example.com
+- 项目仓库: [https://github.com/xinyvpeng/NutriScan](https://github.com/xinyvpeng/NutriScan)
+- 问题反馈: [GitHub Issues](https://github.com/xinyvpeng/NutriScan/issues)
 
 ---
 
-*NutriScan v1.0.0 - 让健康饮食变得更简单*
+**让 AI 技术赋能健康生活，让营养管理变得简单智能！**
